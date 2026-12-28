@@ -39,7 +39,9 @@ export const LoginPage = () => {
     try {
       const data = await login({ identifier: identifier.trim(), password, role, rememberMe });
       toast.success(`Welcome back, ${data.user.fullName}`);
-      navigate(data.user.role === 'teacher' ? '/teacher/dashboard' : '/student/dashboard');
+      const pin = params.get('pin') || '';
+      navigate(data.user.role === 'teacher' ? '/teacher/dashboard' :
+        /^\d{6}$/.test(pin) ? '/join?pin=' + pin : '/student/dashboard');
     } catch (err) {
       setError(err.message);
       if (err.data?.code === 'EMAIL_NOT_VERIFIED' && err.data?.email) {

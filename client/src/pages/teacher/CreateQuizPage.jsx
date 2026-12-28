@@ -11,6 +11,7 @@ import {
   Save,
   Send,
 } from 'lucide-react';
+import { PdfQuizImportModal } from '../../components/quiz/PdfQuizImportModal';
 import { api, resolveAssetUrl } from '../../services/api';
 import { Badge, Button, ErrorAlert, Modal, PageHeader } from '../../components/ui';
 import { useToast } from '../../context/ToastContext';
@@ -81,6 +82,7 @@ export const CreateQuizPage = () => {
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
 
   useEffect(() => {
     api.get('/classes').then((r) => setClasses(r.data.classes || [])).catch(() => {});
@@ -336,6 +338,7 @@ export const CreateQuizPage = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-bold text-navy-900">Questions ({questions.length})</h2>
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setPdfOpen(true)}>Import from PDF</Button>
           <Button variant="secondary" size="sm" onClick={openBankPicker}>
             <Database className="w-3.5 h-3.5" /> Import from Bank
           </Button>
@@ -502,6 +505,15 @@ export const CreateQuizPage = () => {
           </div>
         ))}
       </div>
+
+      <PdfQuizImportModal open={pdfOpen} onClose={() => setPdfOpen(false)} onAdd={items => {
+        setQuestions(prev => {
+          const empty = prev.length === 1 && prev[0].isNew && !prev[0].text.trim() &&
+            !prev[0].options?.some(o => o.text.trim()) && !prev[0].imageUrl;
+          return [...(empty ? [] : prev), ...items];
+        });
+        toast.success('Approved questions added to quiz.');
+      }} />
 
       {/* Preview Modal */}
       <Modal open={previewOpen} onClose={() => setPreviewOpen(false)} title="Quiz Preview" subtitle={`${meta.title || 'Untitled Quiz'} • ${totalMarks} marks`} maxWidth="max-w-2xl">

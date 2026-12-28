@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound, Users, ArrowRight } from 'lucide-react';
+import { QuizQrScanner } from '../../components/quiz/QuizQrScanner';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Badge, Button, ErrorAlert, PageHeader } from '../../components/ui';
@@ -14,6 +15,7 @@ export const JoinQuizPage = ({ standalone = false }) => {
   const [teamName, setTeamName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +27,7 @@ export const JoinQuizPage = ({ standalone = false }) => {
       return;
     }
     if (!isAuthenticated) {
-      navigate(`/login?role=student`);
+      navigate(`/login?role=student&pin=${clean}`);
       return;
     }
     setError('');
@@ -73,6 +75,11 @@ export const JoinQuizPage = ({ standalone = false }) => {
         )}
 
         <ErrorAlert message={error} />
+
+        <Button variant="secondary" onClick={() => setScannerOpen(true)}>Scan QR code</Button>
+        <QuizQrScanner open={scannerOpen} onClose={() => setScannerOpen(false)} onPin={value => {
+          setPin(value); lookup(value);
+        }} />
 
         <form
           onSubmit={(e) => {

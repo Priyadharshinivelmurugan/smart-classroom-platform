@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -195,6 +196,10 @@ export const LiveQuizHostPage = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-8 surface-card p-8">
               <h2 className="text-lg font-bold text-navy-900">Waiting Lobby</h2>
+                {session.gamePin && <div className="my-4 flex flex-col items-start gap-2">
+                  <QRCodeSVG value={window.location.origin + '/join?pin=' + encodeURIComponent(session.gamePin)} size={160} />
+                  <p className="text-xs text-slate-500">Students can scan to open the join page.</p>
+                </div>}
               <p className="text-sm text-slate-500 mt-1">
                 Students can join at <span className="font-mono font-semibold text-navy-900">/join</span> using Game PIN <span className="font-mono font-bold text-accent">{session.gamePin}</span>.
               </p>
